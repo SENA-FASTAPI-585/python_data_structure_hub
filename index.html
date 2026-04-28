@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python · Estructuras de Datos — Hub del Curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#F8F7F4;--dark2:#FFFFFF;--dark3:#F1EFE9;--border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.14);--text:#1A1917;--muted:#6B6760;--dim:#A09D98;--list:#2563EB;--list-bg:rgba(37,99,235,.08);--tuple:#7C3AED;--tuple-bg:rgba(124,58,237,.08);--dict:#059669;--dict-bg:rgba(5,150,105,.08);--set:#EA580C;--set-bg:rgba(234,88,12,.08);--comp:#BE185D;--comp-bg:rgba(190,24,93,.08);--gold:#B45309}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#F4F2ED;color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 1.5rem 4rem}
+header{padding:3rem 0 2rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.header-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:1rem}
+.logo{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:4px 10px;border:1px solid var(--border2);border-radius:4px}
+.header-title{font-family:'Fraunces',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:300;line-height:1.15;color:var(--text)}
+.header-title em{font-style:italic;color:#B45309}
+.header-sub{font-size:14px;color:var(--muted);line-height:1.6;max-width:560px;margin-top:.75rem}
+.progress-section{display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:center;background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:2rem;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.progress-track{width:100%;height:4px;background:var(--border2);border-radius:2px;overflow:hidden;margin-top:.5rem}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--list),var(--tuple),var(--dict),var(--set),var(--comp));border-radius:2px;transition:width .6s cubic-bezier(.4,0,.2,1);width:0%}
+.progress-meta{font-size:12px;color:var(--muted)}
+.progress-stats{display:flex;gap:1.5rem}
+.pstat{text-align:center}
+.pstat-val{font-family:'Fraunces',serif;font-size:22px;font-weight:300;color:var(--text)}
+.pstat-label{font-size:11px;color:var(--dim);margin-top:1px}
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.tab-btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:400;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;padding:.6rem 1.25rem;cursor:pointer;transition:color .15s,border-color .15s;margin-bottom:-1px}
+.tab-btn:hover{color:var(--text);background:rgba(0,0,0,.03);border-radius:4px}
+.tab-btn.active{color:var(--text);border-bottom-color:#B45309}
+.view{display:none;animation:fadeUp .25s ease}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.mod-card{background:#FFFFFF;border:1px solid rgba(0,0,0,.07);border-radius:12px;padding:1.25rem;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s;position:relative;overflow:hidden}
+.mod-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .2s}
+.mod-card:hover{border-color:rgba(0,0,0,.22);transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.mod-card:hover::before{opacity:1}
+.mod-card.done{border-color:rgba(5,150,105,.3)}
+.mod-card.done::before{opacity:1;background:var(--dict)}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;margin-bottom:1rem;flex-shrink:0}
+.card-num{font-size:11px;font-family:'DM Mono',monospace;color:var(--dim);margin-bottom:3px;letter-spacing:.06em}
+.card-title{font-family:'Fraunces',serif;font-size:18px;font-weight:300;color:var(--text);margin-bottom:.5rem}
+.card-desc{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:1rem}
+.tag-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:1rem}
+.tag{font-size:10.5px;font-family:'DM Mono',monospace;padding:2px 7px;border-radius:4px;border:1px solid var(--border2);color:var(--dim)}
+.card-footer{display:flex;justify-content:space-between;align-items:center}
+.diff{font-size:11px;color:var(--dim);font-family:'DM Mono',monospace}
+.done-badge{font-size:10px;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:4px;background:rgba(5,150,105,.1);color:#059669;border:1px solid rgba(5,150,105,.2)}
+.card-btn{font-size:12px;color:var(--muted);background:none;border:1px solid var(--border2);border-radius:6px;padding:4px 10px;cursor:pointer;transition:color .15s,border-color .15s}
+.card-btn:hover{color:var(--text)}
+/* DETAIL */
+.detail-wrap{background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.detail-back{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:1.25rem 1.5rem .75rem;font-family:'DM Mono',monospace;letter-spacing:.04em;transition:color .15s}
+.detail-back:hover{color:var(--text)}
+.detail-hero{display:flex;align-items:center;gap:1.25rem;padding:.75rem 1.5rem 1.5rem;border-bottom:1px solid var(--border)}
+.detail-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;flex-shrink:0}
+.detail-title{font-family:'Fraunces',serif;font-size:24px;font-weight:300;color:var(--text)}
+.detail-subtitle{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.detail-body{padding:1.5rem}
+.section-label{font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:1rem;margin-top:1.75rem;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.section-label:first-child{margin-top:0}
+/* TOPIC STEPPER */
+.stepper-wrap{position:relative}
+.stepper-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:1rem}
+.stepper-dots{display:flex;gap:6px;align-items:center;flex:1;justify-content:center}
+.sdot{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.12);transition:all .2s;cursor:pointer;border:none;padding:0}
+.sdot.active{width:22px;border-radius:4px}
+.step-nav-btn{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.04em;padding:6px 14px;border-radius:6px;border:1px solid var(--border2);background:none;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.step-nav-btn:hover:not(:disabled){background:#EDEAE3;color:var(--text);border-color:rgba(0,0,0,.18)}
+.step-nav-btn:disabled{opacity:.25;cursor:not-allowed}
+.step-nav-btn.primary{color:#fff;border-color:transparent}
+.step-nav-btn.primary:hover:not(:disabled){opacity:.85}
+.step-counter{font-family:'DM Mono',monospace;font-size:11px;color:var(--dim);text-align:center;margin-bottom:1rem}
+.topic-slide{display:none;animation:slideIn .22s ease}
+.topic-slide.active{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideBack{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+.topic-slide.back{animation:slideBack .22s ease}
+.slide-title-row{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.slide-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.slide-title{font-family:'Fraunces',serif;font-size:17px;font-weight:300;color:var(--text)}
+.slide-subs{font-size:11px;font-family:'DM Mono',monospace;color:var(--dim);margin-bottom:1rem}
+.topic-explain{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:1rem;padding:12px 14px;background:#FBF9F5;border-radius:8px;border-left:2px solid rgba(0,0,0,.12)}
+.topic-explain strong{color:#1A1917;font-weight:500}
+.topic-explain code{font-family:'DM Mono',monospace;font-size:11.5px;background:rgba(0,0,0,.05);padding:1px 5px;border-radius:3px;color:#2563EB}
+.topic-subs-title{font-size:10px;font-family:'DM Mono',monospace;color:var(--dim);letter-spacing:.1em;margin:12px 0 6px;text-transform:uppercase}
+.topic-concepts{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.concept-pill{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#6B6760;line-height:1.5;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.concept-pill:last-child{border-bottom:none}
+.concept-pill code{font-family:'DM Mono',monospace;font-size:11px;padding:2px 7px;border-radius:4px;background:#EEF2FF;color:#2563EB;white-space:nowrap;flex-shrink:0;min-width:200px;border:1px solid rgba(37,99,235,.12)}
+.code-ex{background:#F8F6F0;border-radius:8px;padding:1rem;border:1px solid rgba(0,0,0,.08);overflow-x:auto}
+.code-ex pre{font-family:'DM Mono',monospace;font-size:11.5px;color:#4A5568;line-height:1.8;white-space:pre}
+.code-ex pre .kw{color:#1D4ED8}
+.code-ex pre .cm{color:#9CA3AF}
+.code-ex pre .st{color:#059669}
+/* RETO */
+.reto-section{border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.reto-head{padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between}
+.reto-head-title{font-size:14px;font-weight:500;color:#fff}
+.reto-badge-pill{font-size:10px;font-family:'DM Mono',monospace;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;letter-spacing:.06em}
+.reto-body-inner{padding:1.25rem}
+.reto-obj{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:1.25rem}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:flex-start;gap:10px}
+.step-n{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;font-family:'DM Mono',monospace;color:#fff;flex-shrink:0;margin-top:1px}
+.step-t{font-size:13px;color:#1A1917;line-height:1.6}
+.toggle-code-btn{margin-top:1rem;font-size:11.5px;font-family:'DM Mono',monospace;letter-spacing:.04em;color:var(--muted);background:none;border:1px solid var(--border2);border-radius:6px;padding:5px 12px;cursor:pointer;transition:color .15s}
+.toggle-code-btn:hover{color:var(--text)}
+.code-skeleton{display:none;margin-top:.75rem;background:#F8F6F0;border-radius:10px;padding:1.25rem;border:1px solid rgba(0,0,0,.08);overflow-x:auto}
+.code-skeleton pre{font-family:'DM Mono',monospace;font-size:12px;color:#9CA3AF;line-height:1.85;white-space:pre}
+.done-btn{margin-top:1.5rem;width:100%;padding:10px;border-radius:8px;font-size:13px;font-family:'DM Mono',monospace;letter-spacing:.04em;border:1px solid var(--border2);background:none;color:var(--muted);cursor:pointer;transition:all .2s}
+.done-btn:hover{background:#EDEAE3;color:var(--text)}
+.done-btn.completed{background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.25);color:#059669}
+.reto-top-border{height:3px;border-radius:12px 12px 0 0;margin:-1.25rem -1.25rem 1rem}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="header-top">
+    <span class="logo">Python · Colecciones</span>
+  </div>
+  <h1 class="header-title">Curso de <em>Estructuras</em><br>de Datos en Python</h1>
+  <p class="header-sub">5 módulos completos — Listas, Tuplas, Diccionarios, Conjuntos y Comprehensions — con explicaciones, ejemplos y reto práctico en cada uno.</p>
+</header>
+
+<div class="progress-section">
+  <div>
+    <div class="progress-meta" id="prog-label">0 de 5 módulos completados</div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+  <div class="progress-stats">
+    <div class="pstat"><div class="pstat-val" id="s-done">0</div><div class="pstat-label">completados</div></div>
+    <div class="pstat"><div class="pstat-val" id="s-pct">0%</div><div class="pstat-label">progreso</div></div>
+    <div class="pstat"><div class="pstat-val">5</div><div class="pstat-label">módulos</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('modules',this)">Módulos</button>
+  <button class="tab-btn" onclick="switchTab('retos',this)">Retos</button>
+</div>
+
+<div id="view-modules" class="view active"><div class="mod-grid" id="mg"></div></div>
+<div id="view-retos"   class="view"><div class="mod-grid" id="rg"></div></div>
+<div id="view-detail"  class="view"></div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const MODS = [
+{
+  id:'listas',num:'01',title:'Listas',icon:'[ ]',
+  hex:'#4A8BF5',color:'--list',bg:'--list-bg',
+  tags:['Creación','Slicing','Métodos','Recorrido','Modificación','Copias'],
+  diff:'Básico',
+  desc:'Colección ordenada y mutable. Índices positivos y negativos, slicing, append, insert, remove, comprensiones y copias.',
+  topics:[
+    {
+      n:'Creación y Acceso',
+      subs:'[ ], list(), índices +/−, count(), index(), in, len()',
+      explain:'Las listas son colecciones ordenadas y mutables. Se crean con corchetes <code>[]</code> o con <code>list()</code>. Cada elemento tiene un índice que empieza en 0. Los índices negativos permiten acceder desde el final: <code>-1</code> es el último elemento.',
+      concepts:[
+        {c:'frutas = ["manzana","plátano"]',d:'— lista literal con corchetes'},
+        {c:'numeros = list(range(1,6))',d:'— desde iterable con list()'},
+        {c:'tareas[-1]',d:'— último elemento con índice negativo'},
+        {c:'"pan" in compras',d:'— verificar existencia en O(n)'},
+        {c:'len(lista)',d:'— número total de elementos'},
+        {c:'lista.count(x)',d:'— cuántas veces aparece x'},
+        {c:'lista.index(x)',d:'— posición de la primera ocurrencia de x'},
+      ],
+      code:`tareas = ["estudiar","ejercicio","programar","descansar"]
+primera   = tareas[0]    # "estudiar"
+ultima    = tareas[-1]   # "descansar"
+penultima = tareas[-2]   # "programar"
+
+print(len(tareas))           # 4
+print("programar" in tareas) # True
+print(tareas.count("ejercicio")) # 1
+print(tareas.index("programar")) # 2`
+    },
+    {
+      n:'Slicing',
+      subs:'lista[inicio:fin:paso], inversión [::-1], sublistas',
+      explain:'El slicing permite extraer porciones de una lista usando la sintaxis <code>lista[inicio:fin:paso]</code>. El límite final no se incluye. Omitir el inicio significa "desde el principio"; omitir el fin, "hasta el final". Un paso negativo invierte el recorrido.',
+      concepts:[
+        {c:'numeros[1:4]',d:'— elementos en posiciones 1, 2 y 3 (fin excluido)'},
+        {c:'numeros[:3]',d:'— desde el principio hasta índice 2'},
+        {c:'numeros[2:]',d:'— desde índice 2 hasta el final'},
+        {c:'numeros[::2]',d:'— cada 2 elementos (paso = 2)'},
+        {c:'numeros[::-1]',d:'— lista invertida completa'},
+        {c:'numeros[-3:]',d:'— últimos 3 elementos'},
+      ],
+      code:`numeros = [10, 20, 30, 40, 50, 60, 70]
+
+primeros_tres = numeros[0:3]   # [10, 20, 30]
+del_1_al_3    = numeros[1:4]   # [20, 30, 40]
+hasta_tercero = numeros[:3]    # [10, 20, 30]
+desde_tercero = numeros[2:]    # [30, 40, 50, 60, 70]
+pares         = numeros[::2]   # [10, 30, 50, 70]
+ultimos_tres  = numeros[-3:]   # [50, 60, 70]
+invertida     = numeros[::-1]  # [70, 60, 50, 40, 30, 20, 10]`
+    },
+    {
+      n:'Métodos para añadir',
+      subs:'append(), insert(i, val), extend(iterable)',
+      explain:'<code>append()</code> agrega un único elemento al final. <code>insert(i, val)</code> lo coloca en la posición <code>i</code> desplazando los siguientes. <code>extend()</code> añade <em>todos</em> los elementos de un iterable al final — es la diferencia clave con append.',
+      concepts:[
+        {c:'lista.append(x)',d:'— añade x al final como elemento único'},
+        {c:'lista.insert(1, x)',d:'— inserta x en posición 1'},
+        {c:'lista.extend([x, y])',d:'— añade x e y como elementos individuales'},
+      ],
+      code:`tareas = ["estudiar", "ejercicio"]
+tareas.append("programar")         # añade al final
+tareas.insert(0, "llamar médico")  # inserta al inicio
+tareas.extend(["lavar ropa", "cocinar"])
+
+# append vs extend — diferencia importante
+a = [1, 2, 3]
+a.append([4, 5])   # → [1, 2, 3, [4, 5]]  ← lista anidada
+a = [1, 2, 3]
+a.extend([4, 5])   # → [1, 2, 3, 4, 5]    ← elementos sueltos`
+    },
+    {
+      n:'Métodos para eliminar',
+      subs:'remove(val), pop(i), clear() — diferencias clave',
+      explain:'<code>remove(val)</code> busca y elimina la primera ocurrencia de un valor; lanza <code>ValueError</code> si no existe. <code>pop(i)</code> elimina por índice y <em>retorna</em> el elemento eliminado. <code>clear()</code> vacía la lista completa sin eliminar el objeto.',
+      concepts:[
+        {c:'lista.remove("verde")',d:'— elimina la primera ocurrencia del valor'},
+        {c:'elem = lista.pop()',d:'— elimina y retorna el último elemento'},
+        {c:'elem = lista.pop(1)',d:'— elimina y retorna el elemento en índice 1'},
+        {c:'lista.clear()',d:'— vacía la lista: []'},
+        {c:'del lista[1]',d:'— elimina elemento en posición 1'},
+        {c:'del lista[1:3]',d:'— elimina slice de la lista'},
+      ],
+      code:`colores = ["rojo", "verde", "azul", "verde"]
+colores.remove("verde")  # → ["rojo", "azul", "verde"]
+
+nums = [10, 20, 30, 40]
+ultimo  = nums.pop()   # retorna 40 → nums = [10, 20, 30]
+segundo = nums.pop(1)  # retorna 20 → nums = [10, 30]
+
+mi_lista = [1, 2, 3, 4]
+mi_lista.clear()         # → []`
+    },
+    {
+      n:'Ordenar y reorganizar',
+      subs:'sort(), reverse(), sorted() — in-place vs nueva lista',
+      explain:'<code>sort()</code> ordena la lista original en su lugar (devuelve <code>None</code>). <code>sorted()</code> devuelve una nueva lista ordenada sin tocar la original. <code>reverse()</code> invierte el orden in-place. Ambos aceptan el parámetro <code>reverse=True</code> para orden descendente.',
+      concepts:[
+        {c:'lista.sort()',d:'— ordena la lista original (in-place)'},
+        {c:'lista.sort(reverse=True)',d:'— orden descendente'},
+        {c:'lista.reverse()',d:'— invierte in-place'},
+        {c:'nueva = sorted(lista)',d:'— nueva lista ordenada, original intacta'},
+      ],
+      code:`nums = [3, 1, 4, 2]
+nums.sort()              # [1, 2, 3, 4] — modifica la original
+nums.sort(reverse=True)  # [4, 3, 2, 1]
+
+letras = ["c", "a", "b"]
+letras.reverse()         # ["b", "a", "c"]
+
+original = [3, 1, 4, 2]
+nueva = sorted(original) # nueva = [1, 2, 3, 4]
+print(original)          # [3, 1, 4, 2] — sin cambios`
+    },
+    {
+      n:'Recorrido de listas',
+      subs:'for, enumerate, range+len, zip, comprensiones',
+      explain:'Python ofrece múltiples formas de recorrer listas. <code>for x in lista</code> es el más directo. <code>enumerate()</code> añade el índice. <code>zip()</code> recorre dos listas en paralelo. Las comprensiones de lista son la forma más concisa para transformar o filtrar.',
+      concepts:[
+        {c:'for x in lista',d:'— recorre cada elemento directamente'},
+        {c:'for i, x in enumerate(lista, 1)',d:'— índice + elemento'},
+        {c:'for i in range(len(lista))',d:'— recorre por índice'},
+        {c:'for a, b in zip(l1, l2)',d:'— dos listas en paralelo'},
+        {c:'[x*2 for x in lista]',d:'— comprensión: transforma'},
+        {c:'[x for x in lista if x > 0]',d:'— comprensión: filtra'},
+      ],
+      code:`frutas = ["manzana", "plátano", "naranja"]
+for f in frutas:
+    print(f"Me gusta {f}")
+
+for i, f in enumerate(frutas, 1):
+    print(f"{i}. {f}")
+
+nombres = ["Ana","Carlos","Elena"]
+edades  = [28, 35, 23]
+for nombre, edad in zip(nombres, edades):
+    print(f"{nombre}: {edad} años")
+
+cuadrados = [n**2 for n in range(5)]  # [0,1,4,9,16]
+pares = [n for n in range(10) if n%2==0]`
+    },
+    {
+      n:'Modificación y copias',
+      subs:'slices, anidadas, copy() vs deepcopy()',
+      explain:'Asignar una lista a otra variable <strong>no crea una copia</strong> — ambas apuntan al mismo objeto. <code>copy()</code> crea una copia superficial (los objetos anidados se siguen compartiendo). <code>deepcopy()</code> hace una copia completamente independiente, necesaria cuando hay listas dentro de listas.',
+      concepts:[
+        {c:'b = a',d:'— misma referencia (cambiar b cambia a)'},
+        {c:'b = a.copy()',d:'— copia superficial independiente'},
+        {c:'b = a[:]',d:'— otra forma de copia superficial'},
+        {c:'b = copy.deepcopy(a)',d:'— copia profunda: independiente en todos los niveles'},
+      ],
+      code:`# Problema de referencia compartida
+a = [1, 2, 3]
+b = a        # misma referencia
+b[0] = 100
+print(a)     # [100, 2, 3] — ¡a también cambió!
+
+# Solución: copy()
+a = [1, 2, 3]
+b = a.copy()
+b[0] = 100
+print(a)     # [1, 2, 3] — intacta
+
+# Listas anidadas → deepcopy
+import copy
+anidada = [[1, 2], [3, 4]]
+deep = copy.deepcopy(anidada)
+deep[0][0] = 99
+print(anidada) # [[1, 2], [3, 4]] — intacta`
+    },
+  ],
+  reto:{
+    title:'Gestión de inventario',
+    obj:'Construye un sistema de inventario usando listas anidadas que gestione productos, precios y stock.',
+    steps:['Define inventario como lista de sublistas  [ nombre, cantidad, precio ]','Implementa actualizar_precio() para modificar el precio de un producto','Implementa registrar_venta() descontando stock si hay suficiente','Implementa añadir_producto() añadiendo o actualizando el stock','Implementa mostrar_inventario() e imprime el estado final'],
+    code:`# Definir inventario con tres productos [nombre, cantidad, precio]
+
+# Definir actualizar_precio(producto, nuevo_precio)
+
+# Definir registrar_venta(producto, cantidad)
+
+# Definir anadir_producto(producto, cantidad, precio)
+
+# Definir mostrar_inventario()
+
+# Llamar a actualizar_precio con el segundo producto
+
+# Llamar a registrar_venta con el primer producto
+
+# Llamar a anadir_producto con un producto nuevo
+
+# Llamar a mostrar_inventario`
+  }
+},
+{
+  id:'tuplas',num:'02',title:'Tuplas',icon:'( )',
+  hex:'#A855F7',color:'--tuple',bg:'--tuple-bg',
+  tags:['Inmutabilidad','Creación','Acceso','Desempaquetado','Hashabilidad'],
+  diff:'Básico',
+  desc:'Colección ordenada e inmutable. Hashables, más rápidas que las listas y con desempaquetado elegante.',
+  topics:[
+    {
+      n:'Inmutabilidad',
+      subs:'TypeError al modificar, ventajas, rendimiento, contenido mutable',
+      explain:'Una tupla, una vez creada, <strong>no puede modificarse</strong>: no es posible añadir, eliminar ni cambiar sus elementos. Intentarlo lanza un <code>TypeError</code>. Esta restricción aporta seguridad de datos, hashabilidad y un mejor rendimiento en ciertos escenarios. Ojo: si la tupla contiene un objeto mutable (como una lista), ese objeto sí puede modificarse internamente.',
+      concepts:[
+        {c:'coordenadas[0] = 15',d:'— TypeError: no soporta asignación'},
+        {c:'t.append(x)',d:'— AttributeError: no existe ese método'},
+        {c:'config[1].append(4)',d:'— OK si config[1] es una lista mutable'},
+      ],
+      code:`coordenadas = (10, 20)
+try:
+    coordenadas[0] = 15
+except TypeError as e:
+    print(f"Error: {e}")
+# 'tuple' object does not support item assignment
+
+# Contenido mutable dentro de tupla
+config = ("config_v1", [1, 2, 3])
+config[1].append(4)  # OK
+print(config)         # ('config_v1', [1, 2, 3, 4])`
+    },
+    {
+      n:'Hashabilidad y rendimiento',
+      subs:'Claves de diccionario, sets, velocidad de creación',
+      explain:'Al ser inmutables, las tuplas son <strong>hashables</strong> y pueden usarse como claves de diccionario o elementos de conjuntos (las listas no pueden). Además, Python puede optimizar su almacenamiento: la creación de tuplas es notablemente más rápida que la de listas equivalentes.',
+      concepts:[
+        {c:'d = {(40.71, -74.00): "NY"}',d:'— tupla como clave de diccionario'},
+        {c:'s = {(1,2), (3,4)}',d:'— tuplas en un conjunto'},
+        {c:'d = {[40.71, -74.00]: "NY"}',d:'— TypeError: lista no es hashable'},
+      ],
+      code:`# Tuplas como claves de diccionario
+ubicaciones = {
+    (40.7128, -74.0060): "Nueva York",
+    (34.0522,-118.2437): "Los Ángeles"
+}
+print(ubicaciones[(40.7128, -74.0060)])  # Nueva York
+
+# Las listas NO son hashables
+try:
+    d = {[40.71, -74.00]: "NY"}
+except TypeError as e:
+    print(f"Error: {e}")  # unhashable type: 'list'`
+    },
+    {
+      n:'Creación de tuplas',
+      subs:'(), comas, tuple(), singleton (42,), generador, vacía',
+      explain:'Las tuplas se crean con paréntesis o simplemente con comas. Lo que realmente define una tupla son las comas. Para una tupla de <em>un solo elemento</em> es obligatorio escribir la coma final <code>(42,)</code>; sin ella Python interpreta el valor como un entero. La tupla vacía se crea con <code>()</code> o <code>tuple()</code>.',
+      concepts:[
+        {c:'frutas = ("manzana", "naranja")',d:'— con paréntesis'},
+        {c:'coordenadas = 10, 20, 30',d:'— solo comas, sin paréntesis'},
+        {c:'singleton = (42,)',d:'— coma obligatoria para un elemento'},
+        {c:'desde_lista = tuple([1,2,3])',d:'— desde iterable'},
+        {c:'cuadrados = tuple(x**2 for x in range(5))',d:'— desde generador'},
+        {c:'vacia = ()',d:'— tupla vacía'},
+      ],
+      code:`numeros  = (1, 2, 3, 4, 5)
+coords   = 10, 20, 30          # también es tupla
+vacia    = ()
+singleton = (42,)              # coma obligatoria
+
+desde_lista = tuple([1, 2, 3])
+desde_str   = tuple("Python")  # ('P','y','t','h','o','n')
+desde_rango = tuple(range(5))  # (0, 1, 2, 3, 4)
+
+print(type((42)))   # <class 'int'>   — SIN coma
+print(type((42,)))  # <class 'tuple'> — CON coma`
+    },
+    {
+      n:'Acceso a elementos',
+      subs:'Índices, slicing, count(), index(), in, len()',
+      explain:'El acceso a tuplas funciona igual que en listas: índices positivos desde 0 e índices negativos desde el final. El slicing devuelve una nueva tupla. Los métodos <code>count()</code> e <code>index()</code> son los únicos dos métodos de instancia que tienen las tuplas.',
+      concepts:[
+        {c:'datos[0]',d:'— primer elemento'},
+        {c:'datos[-1]',d:'— último elemento'},
+        {c:'datos[1:3]',d:'— subtupla (nueva tupla)'},
+        {c:'datos[::-1]',d:'— tupla invertida'},
+        {c:'t.count(x)',d:'— número de ocurrencias de x'},
+        {c:'t.index(x)',d:'— índice de la primera ocurrencia de x'},
+      ],
+      code:`datos = ("Python", 3.9, 2023, "Tuplas")
+print(datos[0])    # "Python"
+print(datos[-1])   # "Tuplas"
+
+nums = (0,1,2,3,4,5,6,7,8,9)
+print(nums[2:6])   # (2,3,4,5)
+print(nums[::2])   # (0,2,4,6,8)
+print(nums[::-1])  # (9,8,7,6,5,4,3,2,1,0)
+
+t = (1, 2, 3, 2, 4, 2, 5)
+print(t.count(2))  # 3
+print(t.index(3))  # 2`
+    },
+    {
+      n:'Desempaquetado básico y operador *',
+      subs:'a,b,c = t, swap, *resto, *medio',
+      explain:'El desempaquetado permite asignar los elementos de una tupla a variables en una sola línea. El número de variables debe coincidir con el número de elementos, excepto cuando se usa <code>*</code> para capturar "el resto" como lista. <code>*</code> puede aparecer al inicio, en el medio o al final.',
+      concepts:[
+        {c:'nombre, precio = producto',d:'— desempaquetado básico'},
+        {c:'a, b = b, a',d:'— intercambio elegante sin variable temporal'},
+        {c:'primero, *resto = nums',d:'— primero=1, resto=[2,3,4,5]'},
+        {c:'*inicio, ultimo = nums',d:'— ultimo=5, inicio=[1,2,3,4]'},
+        {c:'p, *medio, u = nums',d:'— captura el centro'},
+      ],
+      code:`producto = ("Laptop XPS", 1299.99, "Dell")
+nombre, precio, fabricante = producto
+print(nombre)      # Laptop XPS
+print(precio)      # 1299.99
+
+a, b = 5, 10
+a, b = b, a        # swap en una línea
+print(a, b)        # 10 5
+
+numeros = (1, 2, 3, 4, 5)
+primero, *resto          = numeros  # resto=[2,3,4,5]
+primero, *medio, ultimo  = numeros  # medio=[2,3,4]
+*iniciales, ultimo       = numeros  # iniciales=[1,2,3,4]`
+    },
+    {
+      n:'Técnicas avanzadas de desempaquetado',
+      subs:'_, bucle for, zip+enumerate, retorno múltiple, anidado',
+      explain:'El guion bajo <code>_</code> descarta campos que no necesitas. El desempaquetado en bucles <code>for</code> permite iterar sobre secuencias de tuplas de forma muy legible. Las funciones pueden retornar múltiples valores como tupla y desempaquetarlos al llamarlas.',
+      concepts:[
+        {c:'nombre, _, edad, _, prof = datos',d:'— ignora campos con _'},
+        {c:'for nombre, edad, nota in estudiantes',d:'— desempaqueta en cada iteración'},
+        {c:'for i,(n,e) in enumerate(zip(l1,l2),1)',d:'— combina zip y enumerate'},
+        {c:'mi, ma, avg = estadisticas(lista)',d:'— retorno múltiple'},
+        {c:'lugar, (lat, lon) = ubicacion',d:'— desempaquetado anidado'},
+      ],
+      code:`datos = ("Juan","Pérez",35,"Madrid","Ingeniero")
+nombre, _, edad, _, prof = datos
+print(f"{nombre}, {edad}, {prof}")
+
+estudiantes = [("Ana",22,9.5),("Carlos",20,8.7)]
+for nombre, edad, nota in estudiantes:
+    print(f"{nombre}: {nota}")
+
+def estadisticas(nums):
+    return min(nums), max(nums), sum(nums)/len(nums)
+
+minima, maxima, promedio = estadisticas([4,7,2,9,5])
+print(f"min={minima} max={maxima} avg={promedio:.2f}")`
+    },
+  ],
+  reto:{
+    title:'Sistema de películas',
+    obj:'Construye un catálogo de películas usando tuplas inmutables, desempaquetado y técnicas de acceso del módulo.',
+    steps:['Define catalogo como tupla de tuplas  ( titulo, director, año, puntuacion )','Desempaqueta cada película en un bucle e imprime su información','Usa el operador * para separar la primera película del resto','Implementa buscar_por_director() que devuelva tupla de coincidencias','Implementa obtener_estadisticas() retornando (min, max, promedio)','Desempaqueta el retorno de obtener_estadisticas() e imprime los tres valores'],
+    code:`# Definir catalogo como tupla de subtuplas
+
+# Recorrer catalogo con for desempaquetando los cuatro campos
+
+# Usar operador * para separar primera pelicula del resto
+
+# Definir buscar_por_director(director)
+
+# Definir obtener_estadisticas(peliculas)
+
+# Llamar a buscar_por_director e imprimir coincidencias
+
+# Desempaquetar retorno de obtener_estadisticas
+
+# Imprimir minima, maxima y promedio`
+  }
+},
+{
+  id:'dict',num:'03',title:'Diccionarios',icon:'{ }',
+  hex:'#34D399',color:'--dict',bg:'--dict-bg',
+  tags:['Clave-Valor','CRUD','Iteración','Comprensiones','Anidados'],
+  diff:'Intermedio',
+  desc:'Pares clave→valor. Claves únicas e inmutables. Orden preservado desde Python 3.7.',
+  topics:[
+    {
+      n:'Estructura Clave-Valor',
+      subs:'Características, claves válidas, get(), in',
+      explain:'Un diccionario almacena pares <strong>clave→valor</strong>. Las claves deben ser únicas e inmutables (strings, números, tuplas). Los valores pueden ser cualquier tipo. Desde Python 3.7 el orden de inserción se garantiza. <code>get()</code> evita el <code>KeyError</code> devolviendo un valor por defecto.',
+      concepts:[
+        {c:'d["clave"]',d:'— acceso directo; KeyError si no existe'},
+        {c:'d.get("clave", "N/A")',d:'— acceso seguro con valor por defecto'},
+        {c:'"clave" in d',d:'— verifica existencia sin excepción'},
+        {c:'d["nueva"] = valor',d:'— añade o sobreescribe'},
+      ],
+      code:`contactos = {
+    "Ana":    "612345678",
+    "Carlos": "698765432"
+}
+print(contactos["Ana"])                    # 612345678
+print(contactos.get("Elena", "No encontrado"))  # No encontrado
+
+# Claves válidas (inmutables)
+valido = {"nombre":"Juan", 42:"respuesta", (1,2):"coord"}
+
+# INVÁLIDAS
+# invalido = {[1,2]: "x"}  # TypeError: unhashable type: 'list'`
+    },
+    {
+      n:'Creación de diccionarios',
+      subs:'{}, dict(), zip, comprensión, anidados',
+      explain:'Existen múltiples formas de crear diccionarios. La más común es con llaves. <code>dict()</code> acepta kwargs o iterables de pares. Con <code>zip()</code> se pueden construir a partir de dos listas. Los diccionarios anidados son dicts cuyo valor es otro dict.',
+      concepts:[
+        {c:'d = {"a":1, "b":2}',d:'— literal con llaves'},
+        {c:'d = dict(rojo="#FF0000")',d:'— con kwargs'},
+        {c:'d = dict(zip(claves, valores))',d:'— desde dos listas'},
+        {c:'{n: n**2 for n in range(5)}',d:'— dict comprehension'},
+        {c:'usuario["dirección"]["ciudad"]',d:'— acceso anidado'},
+      ],
+      code:`colores = dict(rojo="#FF0000", verde="#00FF00", azul="#0000FF")
+
+claves  = ["nombre", "edad", "ciudad"]
+valores = ["Ana", 28, "Madrid"]
+persona = {k: v for k, v in zip(claves, valores)}
+
+# Diccionario anidado
+usuario = {
+    "nombre": "Miguel", "edad": 30,
+    "direccion": {"calle":"Calle Mayor","ciudad":"Madrid"}
+}
+ciudad = usuario["direccion"]["ciudad"]  # "Madrid"`
+    },
+    {
+      n:'Operaciones CRUD',
+      subs:'update(), pop(), popitem(), clear(), copy()',
+      explain:'<code>update()</code> añade o sobreescribe múltiples pares. <code>pop(k)</code> elimina y retorna el valor; acepta un default para no lanzar error. <code>setdefault(k, v)</code> inserta <code>k:v</code> solo si la clave no existe. <code>fromkeys()</code> crea un dict con claves de una secuencia y un valor común.',
+      concepts:[
+        {c:'d.update({"c":3, "d":4})',d:'— añade/sobreescribe varios pares'},
+        {c:'val = d.pop("clave", None)',d:'— elimina y retorna, None si no existe'},
+        {c:'k, v = d.popitem()',d:'— elimina y retorna el último par'},
+        {c:'d.setdefault("hits", 0)',d:'— inserta solo si no existe'},
+        {c:'d.fromkeys(lista, 0)',d:'— dict con valor inicial para cada clave'},
+        {c:'d1 | d2',d:'— fusión (Python 3.9+)'},
+      ],
+      code:`califs = {"Mates": 85, "Historia": 72}
+califs.update({"Inglés": 88, "Mates": 87, "Arte": 95})
+
+vendido = califs.pop("Inglés")      # retorna 88
+par_final = califs.popitem()        # último par insertado
+
+contador = {}
+contador.setdefault("hola", 0)
+contador["hola"] += 1               # → {"hola": 1}
+
+materias = ["Mates","Historia","Arte"]
+notas = dict.fromkeys(materias, 0)  # → {"Mates":0, ...}
+
+d1 = {"nombre":"Carlos","edad":28}
+d2 = {"email":"c@e.com"}
+unido = d1 | d2                     # fusión Python 3.9+`
+    },
+    {
+      n:'Iteración',
+      subs:'keys(), values(), items(), sorted(), iteración segura',
+      explain:'<code>keys()</code>, <code>values()</code> e <code>items()</code> devuelven <em>vistas dinámicas</em> que reflejan cambios en el dict. <code>items()</code> es la forma más potente: desempaqueta clave y valor en cada iteración. <strong>Nunca modifiques un dict mientras lo iteras</strong> — haz una copia de las claves primero.',
+      concepts:[
+        {c:'for k in d',d:'— itera sobre las claves'},
+        {c:'for v in d.values()',d:'— itera sobre los valores'},
+        {c:'for k, v in d.items()',d:'— itera sobre pares clave-valor'},
+        {c:'sorted(d)',d:'— claves en orden alfabético'},
+        {c:'for k in list(d.keys())',d:'— iteración segura si vas a modificar'},
+      ],
+      code:`califs = {"Mates":85, "Historia":72, "Ciencias":90}
+
+for asig, nota in califs.items():
+    print(f"{asig}: {nota}")
+
+# Orden alfabético de claves
+for asig in sorted(califs):
+    print(f"{asig}: {califs[asig]}")
+
+# Iteración segura: eliminar mientras recorres
+d = {"a":1, "b":2, "c":3}
+for k in list(d.keys()):
+    if k == "b": del d[k]   # OK — iterando copia
+print(d)  # {"a":1, "c":3}`
+    },
+    {
+      n:'Comprensiones de diccionario',
+      subs:'6 patrones: filtrar, invertir, temperatura, agrupar',
+      explain:'Las dict comprehensions crean diccionarios en una línea con la sintaxis <code>{k: v for x in it if cond}</code>. Son especialmente útiles para transformar, filtrar e invertir diccionarios existentes.',
+      concepts:[
+        {c:'{n: n**2 for n in range(5)}',d:'— cuadrados'},
+        {c:'{k: v.upper() for k,v in d.items()}',d:'— transformar valores'},
+        {c:'{v: k for k,v in d.items()}',d:'— invertir clave↔valor'},
+        {c:'{k:v for k,v in d.items() if v>0}',d:'— filtrar por valor'},
+        {c:'{c: round(t*9/5+32,1) for c,t in temps.items()}',d:'— Celsius→F'},
+      ],
+      code:`precios = {"laptop":899, "tablet":349}
+
+# Aplicar descuento del 10%
+rebaja = {p: round(v*0.9, 2) for p,v in precios.items()}
+
+# Filtrar productos disponibles
+stock = {"manzanas":10, "peras":0, "naranjas":25}
+disponibles = {f:c for f,c in stock.items() if c > 0}
+
+# Invertir clave-valor
+original  = {"a":1, "b":2, "c":3}
+invertido = {v:k for k,v in original.items()}
+
+# Porcentaje del total
+gran_total = sum(precios.values())
+pct = {p: round(v/gran_total*100,1) for p,v in precios.items()}`
+    },
+  ],
+  reto:{
+    title:'Análisis de ventas por región',
+    obj:'Analiza un dict anidado de ventas trimestrales: calcula totales, encuentra máximos y genera reportes con porcentajes.',
+    steps:['Define ventas_por_region como dict anidado  { region: { Q1, Q2, Q3, Q4 } }','Calcula el total anual de cada región con items() y sum(values())','Usa max() con key=lambda para la región con mayores ventas','Acumula ventas por trimestre con iteración anidada','Genera porcentajes con dict comprehension sobre el gran total','Imprime reporte ordenado de mayor a menor con sorted() + items()'],
+    code:`# Definir ventas_por_region
+
+# Calcular ventas totales con items() y sum(values())
+
+# Encontrar region con max() key=lambda
+
+# Inicializar totales_por_trimestre
+
+# Acumular con iteracion anidada
+
+# Calcular gran_total
+
+# Generar porcentajes con dict comprehension
+
+# Imprimir reporte ordenado`
+  }
+},
+{
+  id:'sets',num:'04',title:'Conjuntos',icon:'{ ∅ }',
+  hex:'#FB923C',color:'--set',bg:'--set-bg',
+  tags:['Unicidad','Operaciones','Métodos set','Operadores','isdisjoint'],
+  diff:'Intermedio',
+  desc:'Colección desordenada de elementos únicos. Búsqueda O(1). Perfectos para eliminar duplicados y operaciones de teoría de conjuntos.',
+  topics:[
+    {
+      n:'Elementos únicos y creación',
+      subs:'{}, set(), hashabilidad, conjunto vacío set()',
+      explain:'Un conjunto (set) almacena elementos <strong>sin duplicados</strong> y <strong>sin orden garantizado</strong>. Solo puede contener elementos hashables (inmutables). La búsqueda con <code>in</code> es O(1) — mucho más rápida que en una lista. Ojo: <code>{}</code> crea un <em>diccionario</em> vacío, no un set; usa <code>set()</code>.',
+      concepts:[
+        {c:'colores = {"rojo","verde","azul","rojo"}',d:'— duplicado ignorado automáticamente'},
+        {c:'nums = set([1,2,3,2,1])',d:'— desde lista, elimina dupes'},
+        {c:'vacio = set()',d:'— set vacío (no {})'},
+        {c:'{1,"hola",(1,2)}',d:'— válido: todos inmutables'},
+        {c:'{1,[2,3]}',d:'— TypeError: lista no es hashable'},
+      ],
+      code:`colores = {"rojo","verde","azul","rojo"}
+print(colores)  # {'verde','azul','rojo'} — sin "rojo" duplicado
+
+numeros = set([1, 2, 3, 2, 1])
+print(numeros)  # {1, 2, 3}
+
+# Búsqueda eficiente
+frutas = {"manzana","naranja","plátano"}
+print("manzana" in frutas)  # True — O(1)
+
+# Conjunto vacío
+vacio = set()
+print(type({}))   # <class 'dict'>   — NO es un set
+print(type(set())) # <class 'set'>   — correcto`
+    },
+    {
+      n:'Operaciones básicas',
+      subs:'add(), update(), remove(), discard(), pop(), clear()',
+      explain:'<code>add()</code> añade un elemento (si ya existe, no hace nada). <code>update()</code> añade múltiples desde un iterable. <code>remove()</code> lanza <code>KeyError</code> si el elemento no existe; <code>discard()</code> no lanza error. <code>pop()</code> elimina un elemento arbitrario.',
+      concepts:[
+        {c:'s.add(x)',d:'— añade x; sin efecto si ya existe'},
+        {c:'s.update([x,y,z])',d:'— añade múltiples elementos'},
+        {c:'s.remove(x)',d:'— elimina x; KeyError si no existe'},
+        {c:'s.discard(x)',d:'— elimina x; silencioso si no existe'},
+        {c:'elem = s.pop()',d:'— elimina y retorna un elemento aleatorio'},
+        {c:'s.clear()',d:'— vacía el conjunto'},
+        {c:'s.copy()',d:'— copia independiente'},
+      ],
+      code:`tecnologias = {"Python","JavaScript","SQL"}
+tecnologias.add("Java")
+tecnologias.update(["Go","Rust"])
+
+frutas = {"manzana","naranja","platano"}
+frutas.remove("naranja")    # OK
+frutas.discard("kiwi")      # silencioso — kiwi no existe
+elem = frutas.pop()         # aleatorio
+frutas.clear()              # set()
+
+# issubset / issuperset
+pares = {2,4,6,8}
+nums  = {1,2,3,4,5,6,7,8,9}
+print(pares.issubset(nums))   # True
+print(nums.issuperset(pares)) # True`
+    },
+    {
+      n:'Métodos de teoría de conjuntos',
+      subs:'intersection(), union(), difference(), symmetric_difference()',
+      explain:'Estos métodos implementan las operaciones clásicas de teoría de conjuntos y <strong>devuelven nuevos sets</strong> sin modificar los originales. Sus variantes con <code>_update</code> modifican el set original in-place. <code>isdisjoint()</code> verifica si no hay elementos comunes.',
+      concepts:[
+        {c:'A.intersection(B)',d:'— elementos comunes (A ∩ B)'},
+        {c:'A.union(B)',d:'— todos los elementos (A ∪ B)'},
+        {c:'A.difference(B)',d:'— en A pero no en B (A - B)'},
+        {c:'A.symmetric_difference(B)',d:'— en uno u otro pero no en ambos (A △ B)'},
+        {c:'A.intersection_update(B)',d:'— modifica A: deja solo los comunes'},
+        {c:'A.difference_update(B)',d:'— modifica A: elimina los de B'},
+        {c:'A.isdisjoint(B)',d:'— True si no comparten ningún elemento'},
+      ],
+      code:`grupo_a = {"Ana","Carlos","Elena","David"}
+grupo_b = {"Carlos","Elena","Fernando"}
+
+comunes     = grupo_a.intersection(grupo_b)  # {'Carlos','Elena'}
+todos       = grupo_a.union(grupo_b)
+solo_en_a   = grupo_a.difference(grupo_b)    # {'Ana','David'}
+exclusivos  = grupo_a.symmetric_difference(grupo_b)
+
+vegetales = {"zanahoria","pepino"}
+frutas    = {"manzana","platano"}
+print(vegetales.isdisjoint(frutas))  # True — sin elementos comunes
+
+# Encadenamiento
+resultado = grupo_a.intersection(grupo_b).difference({"Elena"})
+# → {'Carlos'}`
+    },
+    {
+      n:'Operadores matemáticos',
+      subs:'| & - ^ y variantes de asignación |= &= -= ^=',
+      explain:'Los operadores matemáticos son equivalentes a los métodos pero con sintaxis más concisa. <code>|</code> = union, <code>&</code> = intersección, <code>-</code> = diferencia, <code>^</code> = diferencia simétrica. Los operadores de asignación (<code>|=</code>, <code>&=</code>, <code>-=</code>, <code>^=</code>) modifican el set original.',
+      concepts:[
+        {c:'A | B',d:'— unión (equivale a A.union(B))'},
+        {c:'A & B',d:'— intersección (equivale a A.intersection(B))'},
+        {c:'A - B',d:'— diferencia (equivale a A.difference(B))'},
+        {c:'A ^ B',d:'— dif. simétrica'},
+        {c:'A |= B',d:'— A = A | B (modifica A)'},
+        {c:'A &= B',d:'— A = A & B'},
+        {c:'A <= B',d:'— A es subconjunto de B'},
+        {c:'A >= B',d:'— A es superconjunto de B'},
+      ],
+      code:`u1 = {"acción","comedia","ciencia ficción","aventura"}
+u2 = {"drama","comedia","romance","documental"}
+u3 = {"acción","aventura","fantasía","ciencia ficción"}
+
+comunes_1_3  = u1 & u3   # {'acción','ciencia ficción','aventura'}
+todos_1_2    = u1 | u2
+solo_u1      = u1 - u2   # excluye lo de u2
+excl_2_3     = u2 ^ u3   # en uno pero no en ambos
+
+# Operadores de comparación
+print(u3 <= u1)  # False — u3 NO es subconjunto de u1
+print({2,4} <= {1,2,3,4,5})  # True`
+    },
+  ],
+  reto:{
+    title:'Tiendas y recomendaciones de películas',
+    obj:'Combina análisis de catálogos de tres tiendas con métodos set y recomendaciones de películas con operadores matemáticos.',
+    steps:['Define tienda_centro, tienda_norte y tienda_sur como sets de productos','Calcula catalogo_completo con union() y productos_comunes con intersection()','Usa difference() para exclusivos de cada tienda e isdisjoint() para solapamientos','Define usuario1, usuario2, usuario3 como sets de géneros cinematográficos','Usa & | - ^ para comunes, universo, exclusivos y diferencias','Usa <= para verificar subconjunto e imprime el resumen final integrado'],
+    code:`# Definir tienda_centro, tienda_norte y tienda_sur
+
+# Calcular catalogo_completo con union()
+
+# Calcular productos_comunes con intersection()
+
+# Exclusivos de cada tienda con difference(union())
+
+# Verificar pares con isdisjoint()
+
+# Definir usuario1, usuario2, usuario3
+
+# Calcular con & | - ^ <= y mostrar resumen`
+  }
+},
+{
+  id:'comp',num:'05',title:'Comprehensions',icon:'[{}]',
+  hex:'#F472B6',color:'--comp',bg:'--comp-bg',
+  tags:['List comp','Dict comp','Set comp','Filtros','Rendimiento'],
+  diff:'Avanzado',
+  desc:'Sintaxis concisa para crear colecciones en una línea. Hasta 40% más rápidas que bucles equivalentes.',
+  topics:[
+    {
+      n:'List comprehension',
+      subs:'[expr for x in it if cond], comparación con bucle',
+      explain:'Las list comprehensions crean listas en una sola línea con la sintaxis <code>[expresión for elemento in iterable if condición]</code>. Son más concisas y generalmente más rápidas que los bucles equivalentes con <code>append()</code>, gracias a optimizaciones internas de CPython. La cláusula <code>if</code> al final actúa como filtro.',
+      concepts:[
+        {c:'[n**2 for n in range(10)]',d:'— lista de cuadrados'},
+        {c:'[n for n in range(10) if n%2==0]',d:'— solo pares'},
+        {c:'[(9/5)*t+32 for t in celsius]',d:'— Celsius → Fahrenheit'},
+        {c:'[u["nombre"] for u in usuarios]',d:'— extraer campo de dicts'},
+        {c:'[p.upper() for p in palabras]',d:'— transformar strings'},
+      ],
+      code:`# Bucle tradicional
+cuadrados = []
+for n in range(10):
+    cuadrados.append(n**2)
+
+# List comprehension — equivalente más conciso
+cuadrados = [n**2 for n in range(10)]
+# [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+
+# Con filtro
+pares = [n for n in range(10) if n%2 == 0]
+# [0, 2, 4, 6, 8]
+
+# Transformación + extracción
+celsius = [0, 10, 20, 30, 40]
+fahr = [(9/5)*t + 32 for t in celsius]
+
+usuarios = [{"nombre":"Ana","edad":28},{"nombre":"Carlos","edad":35}]
+nombres = [u["nombre"] for u in usuarios]  # ['Ana','Carlos']`
+    },
+    {
+      n:'Dict comprehension',
+      subs:'{k:v for x in it if cond}, 6 patrones prácticos',
+      explain:'Las dict comprehensions crean diccionarios con la sintaxis <code>{clave: valor for elemento in iterable if condición}</code>. Son ideales para transformar, filtrar e invertir diccionarios, o para construirlos a partir de listas.',
+      concepts:[
+        {c:'{n: n**2 for n in range(5)}',d:'— cuadrados como dict'},
+        {c:'{k: v.upper() for k,v in d.items()}',d:'— transformar valores'},
+        {c:'{v: k for k,v in d.items()}',d:'— invertir clave↔valor'},
+        {c:'{f:c for f,c in stock.items() if c>0}',d:'— filtrar por valor'},
+        {c:'{k:v for k,v in zip(claves, vals)}',d:'— desde dos listas'},
+        {c:'{e["id"]:e["nombre"] for e in lista}',d:'— desde lista de dicts'},
+      ],
+      code:`# Cuadrados
+cuadrados = {n: n**2 for n in range(5)}
+# {0:0, 1:1, 2:4, 3:9, 4:16}
+
+# Filtrar stock disponible
+stock = {"manzanas":10,"platanos":3,"naranjas":25,"peras":0}
+disponibles = {f:c for f,c in stock.items() if c > 0}
+
+# Invertir diccionario
+original  = {"a":1, "b":2, "c":3}
+invertido = {v:k for k,v in original.items()}  # {1:"a", 2:"b", 3:"c"}
+
+# Desde lista de dicts
+estudiantes = [{"id":1,"nombre":"Ana"},{"id":2,"nombre":"Carlos"}]
+id_nombre = {e["id"]: e["nombre"] for e in estudiantes}`
+    },
+    {
+      n:'Set comprehension',
+      subs:'{expr for x in it if cond}, unicidad automática',
+      explain:'Las set comprehensions crean conjuntos con la misma sintaxis que las list comp pero con llaves. Su ventaja principal es la <strong>eliminación automática de duplicados</strong>. Son ideales cuando necesitas transformar datos y asegurar unicidad en un solo paso.',
+      concepts:[
+        {c:'{n**2 for n in range(5)}',d:'— set de cuadrados únicos'},
+        {c:'{n for n in lista}',d:'— elimina duplicados de lista'},
+        {c:'{p[0] for p in palabras}',d:'— iniciales únicas'},
+        {c:'{l for l in texto if l in "aeiou"}',d:'— vocales únicas'},
+        {c:'{n%5 for n in range(20)}',d:'— residuos únicos'},
+      ],
+      code:`# Eliminar duplicados con transformación
+numeros = [1,2,2,3,4,3,5,5,1]
+unicos  = {n for n in numeros}  # {1,2,3,4,5}
+
+# Iniciales únicas
+palabras   = ["manzana","banana","mango","mora","naranja"]
+iniciales  = {p[0] for p in palabras}  # {'m','b','n'}
+
+# Vocales únicas en un texto
+texto  = "python es un lenguaje versátil"
+vocales = {l for l in texto.lower() if l in "aeiou"}
+
+# Filtro: cuadrados de pares únicos
+pares_cuad = {n**2 for n in range(10) if n%2==0}
+# {0, 4, 16, 36, 64}`
+    },
+    {
+      n:'Ejemplo de aplicación real',
+      subs:'Ventas: list comp + dict comp + set comp combinados',
+      explain:'En un dataset real de ventas se pueden aplicar las tres comprehensions juntas. List comp para calcular valores totales, dict comp para generar mapeos por producto, set comp para detectar unicidad. La combinación permite transformaciones complejas en código muy conciso.',
+      concepts:[
+        {c:'[i["u"]*i["p"] for i in ventas]',d:'— valor por producto (list comp)'},
+        {c:'[i["producto"] for i in ventas if valor>1000]',d:'— filtrado'},
+        {c:'{i["producto"]:i["u"]*i["p"] for i in ventas}',d:'— dict comp'},
+        {c:'{i["categoria"] for i in ventas}',d:'— categorías únicas (set comp)'},
+      ],
+      code:`ventas = [
+    {"producto":"laptop",  "unidades":20, "precio":800},
+    {"producto":"teclado", "unidades":50, "precio":25},
+    {"producto":"mouse",   "unidades":30, "precio":15},
+    {"producto":"monitor", "unidades":10, "precio":200}
+]
+# List comp: valor total por producto
+valor_por_producto = [i["unidades"]*i["precio"] for i in ventas]
+# [16000, 1250, 450, 2000]
+
+# List comp con filtro: alto valor
+alto_valor = [i["producto"] for i in ventas
+              if i["unidades"]*i["precio"] > 1000]
+# ['laptop','teclado','monitor']
+
+# Dict comp: nombre → valor total
+resumen = {i["producto"]: i["unidades"]*i["precio"] for i in ventas}
+
+# Gran total
+gran_total = sum(valor_por_producto)  # 19700`
+    },
+    {
+      n:'Rendimiento y cuándo NO usarlas',
+      subs:'Velocidad, legibilidad, memoria, generadores',
+      explain:'Las comprehensions son hasta un 40% más rápidas que los bucles equivalentes en CPython. Sin embargo, <strong>no siempre son la mejor opción</strong>: si la lógica es compleja, un bucle tradicional es más legible. Para colecciones muy grandes usa generadores <code>(x for x in it)</code> para no cargar todo en memoria de una vez.',
+      concepts:[
+        {c:'[x for x in range(1_000_000)]',d:'— carga toda la lista en RAM'},
+        {c:'(x for x in range(1_000_000))',d:'— generador: evalúa uno a uno'},
+        {c:'# Si hay más de 2 condiciones',d:'— considera un bucle for'},
+      ],
+      code:`# Comprehension simple — legible y eficiente
+cuadrados = [n**2 for n in range(100)]
+
+# Generador para colecciones grandes — ahorra memoria
+gen = (n**2 for n in range(1_000_000))
+primero = next(gen)  # solo calcula uno a la vez
+
+# Cuándo usar bucle tradicional — lógica compleja
+resultados = []
+for item in datos:
+    if item["activo"]:
+        valor = calcular(item)
+        if valor > umbral:
+            resultados.append(transformar(valor))
+# Esta lógica es más clara en bucle que en comprehension`
+    },
+  ],
+  reto:{
+    title:'Analizador de ventas con las 3 comprehensions',
+    obj:'Usa list, dict y set comprehension sobre un dataset de ventas para calcular totales, generar mapeos, detectar unicidad y filtrar.',
+    steps:['List comp: calcula valor_total (unidades × precio) por cada producto','List comp con filtro: nombres de productos con valor_total > 1000','Dict comp: crea producto_info mapeando nombre → {valor, unidades}','Dict comp con filtro: ranking_premium (precio > 50), ordenado por valor desc','Set comp: categorias_unicas y productos_baratos (precio ≤ 50)','Combina las tres: resumen_formateado + gran_total con sum()'],
+    code:`# Definir ventas con 6 productos (producto, unidades, precio, categoria)
+
+# List comp: valor_total = unidades * precio
+
+# List comp con filtro: productos_destacados (valor > 1000)
+
+# Dict comp: producto_info  nombre: {valor, unidades}
+
+# Dict comp con filtro: ranking_premium (precio > 50) desc
+
+# Set comp: categorias_unicas
+
+# Set comp con filtro: productos_baratos (precio <= 50)
+
+# Combinar: resumen_formateado dict comp filtrado
+
+# Calcular e imprimir gran_total`
+  }
+}
+];
+
+const completed = new Set();
+let prevTab = 'modules';
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['modules','retos','detail'].forEach(v=>document.getElementById('view-'+v).classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  prevTab = id;
+}
+
+// stepper state: modId → current topic index
+const stepperState = {};
+
+function openDetail(id, from, topicIdx) {
+  prevTab = from||prevTab;
+  const m = MODS.find(x=>x.id===id); if(!m) return;
+  if(!(id in stepperState)) stepperState[id] = topicIdx||0;
+  ['modules','retos','detail'].forEach(v=>document.getElementById('view-'+v).classList.remove('active'));
+  document.getElementById('view-detail').classList.add('active');
+  const done = completed.has(id);
+
+
+  const topicSlides = m.topics.map((t,i)=>`
+    <div class="topic-slide ${i===0?'active':''}" id="slide-${id}-${i}">
+      <div class="slide-title-row">
+        <div class="slide-dot" style="background:var(${m.color})"></div>
+        <span class="slide-title">${t.n}</span>
+      </div>
+      <div class="slide-subs">${t.subs}</div>
+      <p class="topic-explain">${t.explain}</p>
+      <div class="topic-subs-title">conceptos clave</div>
+      <div class="topic-concepts">
+        ${t.concepts.map(c=>`<div class="concept-pill"><code>${c.c}</code><span>${c.d}</span></div>`).join('')}
+      </div>
+      <div class="topic-subs-title">ejemplo</div>
+      <div class="code-ex"><pre>${hlCode(t.code)}</pre></div>
+    </div>
+  `).join('');
+
+  const retoSlideIdx = m.topics.length;
+  const totalSlides  = m.topics.length + 1;
+
+  const retoSlide = `
+    <div class="topic-slide" id="slide-${id}-${retoSlideIdx}">
+      <div class="slide-title-row">
+        <div class="slide-dot" style="background:${m.hex};width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px">★</div>
+        <span class="slide-title" style="color:${m.hex}">Reto del módulo</span>
+        <span style="font-size:10px;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted);margin-left:auto">RETO</span>
+      </div>
+      <div class="slide-subs">${m.reto.title}</div>
+
+      <div class="reto-section" style="margin-top:.75rem">
+        <div class="reto-head" style="background:${m.hex}">
+          <span class="reto-head-title">${m.reto.title}</span>
+          <span class="reto-badge-pill">RETO</span>
+        </div>
+        <div class="reto-body-inner">
+          <p class="reto-obj">${m.reto.obj}</p>
+          <div class="steps">
+            ${m.reto.steps.map((s,i)=>`<div class="step"><div class="step-n" style="background:${m.hex}">${i+1}</div><div class="step-t">${s}</div></div>`).join('')}
+          </div>
+          <button class="toggle-code-btn" id="tcb-${id}" onclick="toggleCode('${id}')">[ mostrar esqueleto ]</button>
+          <div class="code-skeleton" id="cs-${id}"><pre>${m.reto.code}</pre></div>
+        </div>
+      </div>
+
+      <button class="done-btn ${done?'completed':''}" id="db-${id}" onclick="markDone('${id}')" style="margin-top:1.25rem">
+        ${done?'✓  completado':'marcar como completado'}
+      </button>
+    </div>
+  `;
+
+  const slidesHtml = topicSlides + retoSlide;
+
+  const allDotItems = [...m.topics.map((_,i)=>({i,isReto:false})), {i:retoSlideIdx,isReto:true}];
+  const dotsHtml = allDotItems.map(({i,isReto})=>`
+    <button class="sdot ${i===0?'active':''}" id="dot-${id}-${i}"
+      style="${i===0?'background:var('+m.color+')':''}${isReto?';border-radius:3px;':''}${isReto&&i===0?'background:'+m.hex:''}
+      title="${isReto?'Reto':''}"
+      onclick="goToSlide('${id}',${i})"></button>
+  `).join('');
+
+  document.getElementById('view-detail').innerHTML = `
+    <div class="detail-wrap">
+      <button class="detail-back" onclick="goBack()">← volver</button>
+      <div class="detail-hero">
+        <div class="detail-icon" style="background:var(${m.bg});color:var(${m.color})">${m.icon}</div>
+        <div>
+          <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--dim);margin-bottom:3px">Módulo ${m.num} · ${m.diff}</div>
+          <div class="detail-title">${m.title}</div>
+          <div class="detail-subtitle">${m.desc}</div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="section-label">Temas del módulo</div>
+
+        <!-- STEPPER NAV -->
+        <div class="stepper-nav" id="snav-${id}">
+          <button class="step-nav-btn" id="btn-prev-${id}" onclick="stepTopic('${id}',-1)" disabled>← anterior</button>
+          <div class="stepper-dots">${dotsHtml}</div>
+          <button class="step-nav-btn primary" id="btn-next-${id}"
+            style="background:var(${m.color})"
+            onclick="stepTopic('${id}',1)"
+            ${totalSlides<=1?'disabled':''}>siguiente →</button>
+        </div>
+        <div class="step-counter" id="sctr-${id}">tema 1 de ${totalSlides}</div>
+
+        <!-- SLIDES -->
+        <div class="stepper-wrap" id="swrap-${id}">${slidesHtml}</div>
+
+      </div>
+    </div>
+  `;
+
+  // restore saved position
+  const saved = stepperState[id]||0;
+  if(saved > 0) goToSlide(id, saved, false);
+}
+
+function stepTopic(id, dir) {
+  const m = MODS.find(x=>x.id===id); if(!m) return;
+  const total = m.topics.length + 1; // +1 for reto slide
+  const cur = stepperState[id]||0;
+  const next = Math.max(0, Math.min(total-1, cur+dir));
+  goToSlide(id, next, dir < 0);
+}
+
+function goToSlide(id, idx, goingBack) {
+  const m = MODS.find(x=>x.id===id); if(!m) return;
+  const total = m.topics.length;
+  const prev = stepperState[id]||0;
+
+  // hide old slide
+  const oldSlide = document.getElementById('slide-'+id+'-'+prev);
+  if(oldSlide){ oldSlide.classList.remove('active','back'); }
+
+  // show new slide
+  const newSlide = document.getElementById('slide-'+id+'-'+idx);
+  if(newSlide){
+    newSlide.classList.remove('active','back');
+    if(goingBack) newSlide.classList.add('back');
+    // force reflow for animation restart
+    void newSlide.offsetWidth;
+    newSlide.classList.add('active');
+    newSlide.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  stepperState[id] = idx;
+
+  // update dots
+  m.topics.forEach((_,i)=>{
+    const dot = document.getElementById('dot-'+id+'-'+i);
+    if(!dot) return;
+    dot.classList.toggle('active', i===idx);
+    dot.style.background = i===idx ? 'var('+m.color+')' : '';
+  });
+
+  // update buttons
+  const btnPrev = document.getElementById('btn-prev-'+id);
+  const btnNext = document.getElementById('btn-next-'+id);
+  const modForBtn = MODS.find(x=>x.id===id);
+  const totalForBtn = modForBtn ? modForBtn.topics.length + 1 : idx + 1;
+  if(btnPrev) btnPrev.disabled = idx===0;
+  if(btnNext) btnNext.disabled = idx===totalForBtn-1;
+  // reto dot styling
+  const retoDot = document.getElementById('dot-'+id+'-'+(totalForBtn-1));
+  if(retoDot && idx===totalForBtn-1){retoDot.style.background=modForBtn?modForBtn.hex:'';}
+
+  // update counter
+  const modForCtr = MODS.find(x=>x.id===id);
+  const totalForCtr = modForCtr ? modForCtr.topics.length + 1 : idx + 1;
+  const isRetoSlide = idx === totalForCtr - 1;
+  const ctr = document.getElementById('sctr-'+id);
+  if(ctr) ctr.textContent = isRetoSlide ? 'reto — slide '+totalForCtr+' de '+totalForCtr : 'tema '+(idx+1)+' de '+totalForCtr;
+}
+
+function hlCode(code) {
+  return code
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/(#[^\n]*)/g,'$1')
+    .replace(/\b(def|for|in|if|else|return|import|from|try|except|print|as|not|and|or|True|False|None|class)\b/g,'$1')
+    .replace(/(["'`][^"'`\n]*["'`])/g,'<span class="st">$1</span>');
+}
+
+function toggleCode(id){
+  const cs=document.getElementById('cs-'+id),btn=document.getElementById('tcb-'+id);
+  if(cs.style.display==='block'){cs.style.display='none';btn.textContent='[ mostrar esqueleto ]';}
+  else{cs.style.display='block';btn.textContent='[ ocultar esqueleto ]';}
+}
+
+function markDone(id){
+  if(completed.has(id))completed.delete(id);else completed.add(id);
+  updateProgress(); renderAll();
+  const db=document.getElementById('db-'+id);
+  if(db){const d=completed.has(id);db.className='done-btn'+(d?' completed':'');db.textContent=d?'✓  completado':'marcar como completado';}
+}
+
+function goBack(){
+  document.getElementById('view-detail').classList.remove('active');
+  document.getElementById('view-'+prevTab).classList.add('active');
+}
+
+function openReto(id){
+  const m = MODS.find(x=>x.id===id); if(!m) return;
+  const retoIdx = m.topics.length; // last slide is the reto
+  prevTab = 'retos';
+  openDetail(id, 'retos');
+  // after render, jump to reto slide
+  requestAnimationFrame(()=> goToSlide(id, retoIdx, false));
+}
+
+function updateProgress(){
+  const n=completed.size,t=MODS.length,p=Math.round(n/t*100);
+  document.getElementById('prog-fill').style.width=p+'%';
+  document.getElementById('prog-label').textContent=n+' de '+t+' módulos completados';
+  document.getElementById('s-done').textContent=n;
+  document.getElementById('s-pct').textContent=p+'%';
+}
+
+function renderAll(){
+  const mg=document.getElementById('mg'),rg=document.getElementById('rg');
+  mg.innerHTML='';rg.innerHTML='';
+  MODS.forEach(m=>{
+    const done=completed.has(m.id);
+    const mc=document.createElement('div');
+    mc.className='mod-card'+(done?' done':'');
+    mc.style.cssText=`--card-color:${m.hex}`;
+    mc.innerHTML=`
+      <style>.mod-card[data-id="${m.id}"]::before{background:${m.hex}}</style>
+      <div class="card-icon" style="background:var(${m.bg});color:var(${m.color})">${m.icon}</div>
+      <div class="card-num">Módulo ${m.num}</div>
+      <div class="card-title">${m.title}</div>
+      <p class="card-desc">${m.desc}</p>
+      <div class="tag-row">${m.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="card-footer">
+        <span class="diff">${m.diff} · ${m.topics.length} temas</span>
+        ${done?'<span class="done-badge">✓ listo</span>':'<button class="card-btn" onclick="event.stopPropagation();openDetail(\''+m.id+'\',\'modules\')">ver módulo →</button>'}
+      </div>`;
+    mc.setAttribute('data-id',m.id);
+    mc.addEventListener('click',()=>openDetail(m.id,'modules'));
+    mg.appendChild(mc);
+
+    const rc=document.createElement('div');
+    rc.className='mod-card'+(done?' done':'');
+    rc.innerHTML=`
+      <div class="reto-top-border" style="background:${m.hex}"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem">
+        <div class="card-icon" style="width:32px;height:32px;background:var(${m.bg});color:${m.hex};font-size:14px">★</div>
+        <div>
+          <div class="card-num">Reto · Módulo ${m.num}</div>
+          <div class="card-title" style="font-size:15px">${m.reto.title}</div>
+        </div>
+        ${done?'<span class="done-badge" style="margin-left:auto">✓ listo</span>':''}
+      </div>
+      <p class="card-desc">${m.reto.obj}</p>
+      <div class="card-footer">
+        <span class="diff">${m.reto.steps.length} pasos</span>
+        <button class="card-btn" onclick="event.stopPropagation();openReto('${m.id}')">ver reto →</button>
+      </div>`;
+    rc.addEventListener('click',()=>openReto(m.id));
+    rg.appendChild(rc);
+  });
+}
+
+renderAll();
+</script>
+</body>
+</html>
